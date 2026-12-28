@@ -1,7 +1,8 @@
-const cacheName = 'todonna-cache-v12';
+const cacheName = 'todonna-cache-v13';
 
 const urlsToCache = [
     './css/bulma.css',
+    './css/conflicts.css',
     './css/mobilohm-font-codes.css',
     './css/mobilohm-font-embedded.css',
     './css/mobilohm-font-ie7-codes.css',
@@ -18,6 +19,7 @@ const urlsToCache = [
     './font/mobilohm-font.woff2',
     './img/logo.png',
     './index.html',
+    './js/conflicts.js',
     './js/list.js',
     './js/standalone-list.js',
     './js/storage-providers.js',

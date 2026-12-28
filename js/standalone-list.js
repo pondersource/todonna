@@ -29,7 +29,7 @@ const aTodoItem = {
 RemoteStorage.Atomic.loadSDK = () => import(new URL('atomic-sdk/index.mjs', document.baseURI).href);
 
 // Construct and dependency inject
-const remoteStorage = new RemoteStorage({modules: [PonderSourceStorage.scopedModule('todonna', ['getAll', 'getObject', 'storeObject', 'remove', 'on', 'cache'], { aTodoItem, AppState: { type: 'object' } })], logging: false, changeEvents: { local: true, window: true, remote: true, conflicts: true }});
+const remoteStorage = new RemoteStorage({modules: [PonderSourceStorage.scopedModule('todonna', ['getAll', 'getObject', 'storeObject', 'remove', 'on', 'cache'], { aTodoItem, AppState: { type: 'object' } })], logging: false, changeEvents: { local: true, window: true, remote: true, conflict: true }});
 remoteStorage.setApiKeys(storageApiKeys);
 remoteStorage.access.claim('todonna', 'rw');
 const client = remoteStorage.todonna;
@@ -71,5 +71,8 @@ remoteStorage.on('disconnected', function() {
     console.log('disconnected!');
 });
 
-mountTodoList(client).catch(console.error);
+// Just after signing in, rs.js cannot read the list until it is ready.
+const ready = new Promise(resolve => remoteStorage.on('ready', resolve));
+mountTodoList({ ...client, getAll: (...args) => ready.then(() => client.getAll(...args)) }).catch(console.error);
+showConflicts(client);
 TDN.prefs.loadTheme();
