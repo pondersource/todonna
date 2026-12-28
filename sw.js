@@ -1,4 +1,4 @@
-const cacheName = 'todonna-cache-v11';
+const cacheName = 'todonna-cache-v12';
 
 const urlsToCache = [
     './css/bulma.css',
