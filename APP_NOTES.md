@@ -12,6 +12,8 @@ What is specific to this app. The rules that all our forks share are in
 
 Use Node.js 22 and `npm ci`.
 
-- `npm test` builds the app and runs the browser tests
+- `npm test` builds the app and runs the browser tests. `todos.spec.cjs` replaces
+  rs.js with [tests/rs-stub](tests/rs-stub/README.md); `sync.spec.cjs` uses the
+  real one with a local storage server
 - `sha384sum -c scripts/atomic-release.sha384`, after a build, checks that the
   Atomic version is still the published one
