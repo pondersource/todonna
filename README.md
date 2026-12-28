@@ -21,6 +21,11 @@ With Node.js 22, run `npm ci`, `npm test`, and `npm run build`. The build
 publishes only the app, locked storage bundles, their source maps and license
 notices into `public/`; checked-in historical `node_modules` files are not used.
 
+Connecting to Atomic also needs the Atomic SDK, which the app loads from
+`atomic-sdk/` on its own address. After `npm run build`, run
+`scripts/build-atomic-sdk.sh` to add it to `public/`; both CI pipelines do this
+before publishing.
+
 The GitHub Actions workflow tests the app before uploading `public/` and
 deploying it to GitHub Pages from `main`. Enable Pages with **GitHub Actions**
 as its source in the repository's **Settings → Pages** before the first

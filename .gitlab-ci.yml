@@ -16,6 +16,7 @@ create-pages:
   script:
     - npm ci
     - npm run build
+    - scripts/build-atomic-sdk.sh
   pages:
     publish: public
   rules:

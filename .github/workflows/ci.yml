@@ -20,6 +20,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: sha384sum -c scripts/atomic-release.sha384
+      - run: scripts/build-atomic-sdk.sh
       - name: Prepare Pages artifact
         run: |
           touch public/.nojekyll

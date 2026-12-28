@@ -25,6 +25,9 @@ const aTodoItem = {
     required: ['todo_item_text', 'todo_item_status', 'todo_item_id']
 };
 
+// The hosted build serves this SDK next to the app; see scripts/build-atomic-sdk.sh.
+RemoteStorage.Atomic.loadSDK = () => import(new URL('atomic-sdk/index.mjs', document.baseURI).href);
+
 // Construct and dependency inject
 const remoteStorage = new RemoteStorage({modules: [PonderSourceStorage.scopedModule('todonna', ['getAll', 'getObject', 'storeObject', 'remove', 'on', 'cache'], { aTodoItem, AppState: { type: 'object' } })], logging: false, changeEvents: { local: true, window: true, remote: true, conflicts: true }});
 remoteStorage.setApiKeys(storageApiKeys);

@@ -27,3 +27,13 @@ test('install button explains manual installation when no prompt is available', 
   await expect(page.locator('#update-messages')).toContainText('browser menu');
   expect(errors).toEqual([]);
 });
+
+test('offers Atomic app-key setup', async ({ page, request }) => {
+  await page.goto('./');
+  await page.locator('a#settings').click();
+  await page.getByRole('button', { name: 'Atomic', exact: true }).click();
+  await expect(page.getByLabel('Atomic server URL')).toHaveValue('https://atomic.place');
+  await expect(page.getByLabel('Atomic drive DID or link')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create app key' })).toBeVisible();
+  if (process.env.TODONNA_URL) expect((await request.get('atomic-sdk/index.mjs')).ok()).toBe(true);
+});
