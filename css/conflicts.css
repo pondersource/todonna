@@ -1,0 +1,21 @@
+/* Not in todonna.css, because that is part of the published Atomic version. */
+#conflict-notices {
+  position: fixed;
+  z-index: 100;
+  bottom: 1rem;
+  left: 1rem;
+  width: 26rem;
+  max-width: calc(100% - 2rem);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+#conflict-notices .notification {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+#conflict-notices .notification + .notification,
+#conflict-notices .button {
+  margin-top: .75rem;
+}

@@ -28,6 +28,19 @@ test('install button explains manual installation when no prompt is available', 
   expect(errors).toEqual([]);
 });
 
+test('loads the list without errors while it is still connecting', async ({ page }) => {
+  const errors = [];
+  page.on('console', message => { if (/TypeError/.test(message.text())) errors.push(message.text()); });
+  await page.route(/\.well-known\/webfinger/, route => route.abort());
+  const connecting = page.waitForRequest(/\.well-known\/webfinger/);
+  await page.goto('./#remotestorage=someone@storage.example');
+  await connecting;
+  await page.getByPlaceholder('New item').fill('Made while connecting');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.locator('#todo-list tr').filter({ hasText: 'Made while connecting' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('offers Atomic app-key setup', async ({ page, request }) => {
   await page.goto('./');
   await page.locator('a#settings').click();

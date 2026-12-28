@@ -51,6 +51,104 @@ test('todos made offline are saved when the connection is back', async ({ page, 
   expect(saved(storage).map(item => item.todo_item_text)).toEqual(['Made on the train']);
 });
 
+const notice = page => page.locator('#conflict-notices .notification');
+
+/** Changes the saved item as another device does, while this one is offline, and then connects again. */
+async function changeElsewhere(storage, changes) {
+  const [path] = storage.paths('/todonna/');
+  const doc = changes && { ...storage.json(path), ...changes };
+  await (doc ? storage.write(path, doc) : storage.remove(path));
+  storage.offline = false;
+  await storage.notify();
+}
+
+test('a todo that also changed elsewhere shows that version, and mine can be put back', async ({ page, storage }) => {
+  await page.goto('./');
+  await add(page, 'Buy bread');
+  await expect.poll(() => saved(storage)).toHaveLength(1);
+  storage.offline = true;
+  await row(page, 'todo', 'Buy bread').getByTitle('Change todo item state').click();
+  await expect(row(page, 'done', 'Buy bread')).toHaveCount(1);
+  await changeElsewhere(storage, { todo_item_text: 'Buy brown bread' });
+
+  await expect(row(page, 'todo', 'Buy brown bread')).toBeVisible();
+  await expect(page.locator('.item-row')).toHaveCount(1);
+  await expect(notice(page)).toContainText('"Buy bread" was also changed on another device. That version is shown now.');
+  expect(saved(storage)).toEqual([expect.objectContaining({ todo_item_text: 'Buy brown bread', todo_item_status: 'todo' })]);
+
+  await page.getByRole('button', { name: 'Use my version' }).click();
+  await expect(notice(page)).toHaveCount(0);
+  await expect(row(page, 'done', 'Buy bread')).toHaveCount(1);
+  await expect(page.locator('.item-row')).toHaveCount(1);
+  await expect.poll(() => saved(storage)).toEqual([expect.objectContaining({ todo_item_text: 'Buy bread', todo_item_status: 'done' })]);
+});
+
+test('a todo that was removed elsewhere disappears, and can be put back', async ({ page, storage }) => {
+  await page.goto('./');
+  await add(page, 'Call grandma');
+  await expect.poll(() => saved(storage)).toHaveLength(1);
+  storage.offline = true;
+  await row(page, 'todo', 'Call grandma').getByTitle('Change todo item state').click();
+  await expect(row(page, 'done', 'Call grandma')).toHaveCount(1);
+  await changeElsewhere(storage, null);
+
+  await expect(notice(page)).toContainText('"Call grandma" was removed on another device');
+  await expect(page.locator('.item-row')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Use my version' }).click();
+  await expect(row(page, 'done', 'Call grandma')).toHaveCount(1);
+  await expect.poll(() => saved(storage)).toHaveLength(1);
+});
+
+test('a todo that was removed here comes back when it changed elsewhere', async ({ page, storage }) => {
+  await page.goto('./');
+  await add(page, 'Feed the cat');
+  await expect.poll(() => saved(storage)).toHaveLength(1);
+  storage.offline = true;
+  await row(page, 'todo', 'Feed the cat').getByTitle('Remove todo item').click();
+  await expect(page.locator('.undo-delete')).toBeVisible();
+  await expect(page.locator('.item-row')).toHaveCount(0);
+  await changeElsewhere(storage, { todo_item_status: 'done' });
+
+  await expect(notice(page)).toContainText('You removed "Feed the cat", but it was changed on another device.');
+  await expect(row(page, 'done', 'Feed the cat')).toHaveCount(1);
+  // Undo would put the old version over the new one.
+  await expect(page.locator('.undo-delete')).toBeHidden();
+  await page.getByRole('button', { name: 'Use my version' }).click();
+  await expect(page.locator('.item-row')).toHaveCount(0);
+  await expect.poll(() => saved(storage)).toEqual([]);
+});
+
+test('the same change on both devices needs no notice', async ({ page, storage }) => {
+  await page.goto('./');
+  await add(page, 'Post the letter');
+  await expect.poll(() => saved(storage)).toHaveLength(1);
+  storage.offline = true;
+  await row(page, 'todo', 'Post the letter').getByTitle('Change todo item state').click();
+  await expect(row(page, 'done', 'Post the letter')).toHaveCount(1);
+  await changeElsewhere(storage, { todo_item_status: 'done' });
+  await expect(row(page, 'done', 'Post the letter')).toHaveCount(1);
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('a notice goes away when the todo is changed again or the notice is closed', async ({ page, storage }) => {
+  await page.goto('./');
+  await add(page, 'Fix the bike');
+  await expect.poll(() => saved(storage)).toHaveLength(1);
+  for (const close of [
+    () => notice(page).getByRole('button', { name: 'Close' }).click(),
+    () => row(page, 'todo', 'the bike').getByTitle('Change todo item state').click(),
+  ]) {
+    storage.offline = true;
+    await row(page, 'todo', 'the bike').getByTitle('Change todo item state').click();
+    await expect(row(page, 'done', 'the bike')).toHaveCount(1);
+    await changeElsewhere(storage, { todo_item_text: 'Clean the bike', todo_item_status: 'todo' });
+    await expect(notice(page)).toHaveCount(1);
+    await expect(row(page, 'todo', 'Clean the bike')).toBeVisible();
+    await close();
+    await expect(notice(page)).toHaveCount(0);
+  }
+});
+
 test.describe('without a connection', () => {
   test.use({ connected: false });
 
