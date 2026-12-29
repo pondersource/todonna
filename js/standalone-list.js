@@ -71,8 +71,6 @@ remoteStorage.on('disconnected', function() {
     console.log('disconnected!');
 });
 
-// Just after signing in, rs.js cannot read the list until it is ready.
-const ready = new Promise(resolve => remoteStorage.on('ready', resolve));
-mountTodoList({ ...client, getAll: (...args) => ready.then(() => client.getAll(...args)) }).catch(console.error);
+mountTodoList(client).catch(console.error);
 showConflicts(client);
 TDN.prefs.loadTheme();
