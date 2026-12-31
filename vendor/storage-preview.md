@@ -13,9 +13,9 @@ requests. The choice survives the iframe handoff and the guest-export flow.
   `2c96e4c374a2e328f506c2952c60e37a5c8bb9d4a3f3a67067a6627719425a9d`; source
   `e1544b19610031fef3cda26774d9b55e0be090d8`
   (Ponder Source's `distribution` branch).
-- widget: `remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz`; SHA-256
-  `b2ce6dcd8c7a6df99ea455c4a58a084df7de228d4900085f67188b4dc1ae7289`; source
-  `e3df8921fb560a9855b9f72fc51ece9eede51825`.
+- widget: `remotestorage-widget-1.8.2-pondersource.7.tgz`; SHA-256
+  `6ad8639b37b191d5130a0d1e53e7fd73097f3f3209da5f3c125fb6d9907581ad`; source
+  `ad040f3f52828a1a21b15dbb13e5926d21481f6a`.
 
 Archives include source and artifact provenance. Existing document formats,
 licenses, scope modules and durable recovery are retained. Real wallet/broker,
